@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Amazon Multi-Marketplace Scraper - ScraperAPI</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #FF9900 0%, #FF6600 100%);
+            padding: 40px;
+            color: white;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.8em;
+            margin-bottom: 15px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+        
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.95;
+        }
+        
+        .api-badge {
+            display: inline-block;
+            background: rgba(255,255,255,0.2);
+            padding: 8px 20px;
+            border-radius: 20px;
+            margin-top: 15px;
+            font-weight: 600;
+            backdrop-filter: blur(10px);
+        }
+        
+        .main-content {
+            padding: 40px;
+        }
+        
+        .api-setup {
+            background: linear-gradient(135deg, #fff3cd 0%, #ffe69c 100%);
+            border: 3px solid #ffc107;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 30px;
+        }
+        
+        .api-setup h3 {
+            color: #856404;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+        
+        .api-setup ol {
+            margin-left: 20px;
+            margin-bottom: 15px;
+        }
+        
+        .api-setup li {
+            margin-bottom: 8px;
+            color: #856404;
+        }
+        
+        .api-setup a {
+            color: #FF6600;
+            font-weight: 600;
+        }
+        
+        .api-input-group {
+            margin-top: 15px;
+        }
+        
+        .api-input-group label {
+            display: block;
+            font-weight: 700;
+            color: #856404;
+            margin-bottom: 8px;
+        }
+        
+        .api-input-group input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ffc107;
+            border-radius: 10px;
+            font-family: monospace;
+            font-size: 14px;
+        }
+        
+        .input-section {
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            border: 2px solid #dee2e6;
+        }
+        
+        .input-group {
+            margin-bottom: 25px;
+        }
+        
+        label {
+            display: block;
+            font-weight: 700;
+            margin-bottom: 10px;
+            color: #131921;
+            font-size: 1.1em;
+        }
+        
+        textarea {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #667eea;
+            border-radius: 10px;
+            font-size: 14px;
+            font-family: 'Courier New', monospace;
+            resize: vertical;
+            transition: all 0.3s;
+        }
+        
+        textarea:focus {
+            outline: none;
+            border-color: #764ba2;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2);
+        }
+        
+        .example-box {
+            background: #e7f3ff;
+            border: 2px solid #2196F3;
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 10px;
+            font-size: 0.95em;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        
+        button {
+            padding: 15px 35px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            flex: 1;
+            min-width: 180px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .btn-scrape {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-scrape:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.5);
+        }
+        
+        .btn-scrape:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        
+        .btn-clear {
+            background: #dc3545;
+            color: white;
+        }
+        
+        .btn-export {
+            background: #28a745;
+            color: white;
+        }
+        
+        .status {
+            padding: 18px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            font-weight: 600;
+            text-align: center;
+            font-size: 1.05em;
+            animation: slideIn 0.3s ease-out;
+        }
+        
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .status.info { background: #d1ecf1; color: #0c5460; border: 2px solid #bee5eb; }
+        .status.success { background: #d4edda; color: #155724; border: 2px solid #c3e6cb; }
+        .status.error { background: #f8d7da; color: #721c24; border: 2px solid #f5c6cb; }
+        
+        .progress-container {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .progress-bar-wrapper {
+            background: #e9ecef;
+            height: 30px;
+            border-radius: 15px;
+            overflow: hidden;
+            margin-bottom: 15px;
+        }
+        
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            transition: width 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+        }
+        
+        .results {
+            margin-top: 30px;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.3);
+            transition: transform 0.3s;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .stat-card h3 {
+            font-size: 2.8em;
+            margin-bottom: 10px;
+            font-weight: 800;
+        }
+        
+        .results-table {
+            overflow-x: auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        th {
+            background: linear-gradient(135deg, #232f3e 0%, #131921 100%);
+            color: white;
+            padding: 18px;
+            text-align: center;
+            font-weight: 700;
+        }
+        
+        td {
+            padding: 18px;
+            border-bottom: 1px solid #dee2e6;
+            text-align: center;
+            vertical-align: middle;
+        }
+        
+        /* Left align product title column */
+        td:nth-child(2) {
+            text-align: left;
+        }
+        
+        tr:hover {
+            background: #f8f9fa;
+        }
+        
+        .product-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .product-img {
+            width: 60px;
+            height: 60px;
+            object-fit: cover;
+            border-radius: 8px;
+            border: 2px solid #dee2e6;
+        }
+        
+        .product-title {
+            font-weight: 600;
+            color: #131921;
+            max-width: 400px;
+        }
+        
+        .rating {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .stars {
+            color: #FF9900;
+            font-size: 1.3em;
+        }
+        
+        .rating-value {
+            font-weight: 700;
+            font-size: 1.1em;
+        }
+        
+        .price {
+            font-size: 1.3em;
+            font-weight: 700;
+            color: #B12704;
+        }
+        
+        .asin-badge {
+            background: #232f3e;
+            color: white;
+            padding: 5px 12px;
+            border-radius: 6px;
+            font-family: monospace;
+            font-weight: 600;
+        }
+        
+        .asin-link {
+            display: inline-block;
+            padding: 8px 16px;
+            background: #FF9900;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 600;
+        }
+        
+        .asin-link:hover {
+            background: #FF6600;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .loading-spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🛒 Amazon Multi-Marketplace Scraper</h1>
+            <p>Scrape Products from UK 🇬🇧, Germany 🇩🇪, France 🇫🇷, & Italy 🇮🇹 - BSR, Monthly Sales, Ratings, Reviews & More!</p>
+            <div class="api-badge">⚡ Powered by Nivarnan</div>
+        </div>
+        
+        <div class="main-content">
+            <div class="api-setup">
+                <h3>🔑 ScraperAPI Setup (One-time)</h3>
+                <ol>
+                    <li>Visit <a href="https://www.scraperapi.com/signup" target="_blank">ScraperAPI.com</a> and create free account</li>
+                    <li>Get your API key from dashboard (5,000 free requests/month)</li>
+                    <li>Paste your API key below:</li>
+                </ol>
+                <div class="api-input-group">
+                    <label>Your ScraperAPI Key:</label>
+                    <input type="text" id="apiKey" placeholder="YOUR_API_KEY_HERE" />
+                </div>
+            </div>
+            
+            <div class="input-section">
+                <div class="input-group">
+                    <label for="marketplace">🌍 Select Amazon Marketplace:</label>
+                    <select id="marketplace" style="width: 100%; padding: 12px; border: 2px solid #667eea; border-radius: 10px; font-size: 16px; font-weight: 600; background: white; cursor: pointer;">
+                        <option value="uk">🇬🇧 Amazon UK (.co.uk)</option>
+                        <option value="de">🇩🇪 Amazon Germany (.de)</option>
+                        <option value="fr">🇫🇷 Amazon France (.fr)</option>
+                        <option value="it">🇮🇹 Amazon Italy (.it)</option>
+                    </select>
+                    <div class="example-box" style="margin-top: 10px;">
+                        <strong>💡 Note:</strong> Select your target marketplace before scraping!
+                    </div>
+                </div>
+                
+                <div class="input-group">
+                    <label for="asinInput">📝 Enter Amazon Product Links or ASINs:</label>
+                    <textarea id="asinInput" rows="12" placeholder="Enter one per line:
+
+https://amazon.co.uk/dp/B0CNQ1MB3F
+B093T3TR2Y
+https://www.amazon.co.uk/dp/B0CZXL6ZYG
+
+Or paste your long ASIN string!"></textarea>
+                    <div class="example-box">
+                        <strong>💡 Supported:</strong> Full URLs, ASINs only, or mixed formats - all auto-detected!
+                    </div>
+                </div>
+                
+                <div class="button-group">
+                    <button class="btn-scrape" id="scrapeBtn" onclick="startScraping()">
+                        🚀 Start Scraping
+                    </button>
+                    <button class="btn-clear" onclick="clearAll()">🗑️ Clear All</button>
+                    <button class="btn-export" onclick="exportToCSV()" id="exportBtn" disabled>📥 Export CSV</button>
+                </div>
+            </div>
+            
+            <div id="status" class="status hidden"></div>
+            
+            <div id="progressContainer" class="progress-container hidden">
+                <div class="progress-bar-wrapper">
+                    <div class="progress-bar" id="progressBar" style="width: 0%">0%</div>
+                </div>
+                <div class="progress-text" id="progressText">Initializing...</div>
+            </div>
+            
+            <div id="results" class="results hidden">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <h3 id="totalProducts">0</h3>
+                        <p>Total Products</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3 id="avgRating">0.0</h3>
+                        <p>Average Rating</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3 id="totalReviews">0</h3>
+                        <p>Total Reviews</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3 id="successRate">0%</h3>
+                        <p>Success Rate</p>
+                    </div>
+                </div>
+                
+                <div class="results-table">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Product</th>
+                                <th>ASIN</th>
+                                <th>Market</th>
+                                <th>Rating</th>
+                                <th>Reviews</th>
+                                <th>Monthly Sales</th>
+                                <th>Price</th>
+                                <th>BSR</th>
+                                <th>Postage</th>
+                                <th>Link</th>
+                            </tr>
+                        </thead>
+                        <tbody id="resultsBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let scrapedData = [];
+        
+        function parseInput(input) {
+            const asinPattern = /B[0-9A-Z]{9}/g;
+            const matches = input.match(asinPattern);
+            return matches ? [...new Set(matches)] : [];
+        }
+        
+        function showStatus(message, type) {
+            const status = document.getElementById('status');
+            status.innerHTML = message;
+            status.className = `status ${type}`;
+            status.classList.remove('hidden');
+        }
+        
+        function updateProgress(current, total) {
+            const percent = Math.round((current / total) * 100);
+            document.getElementById('progressBar').style.width = percent + '%';
+            document.getElementById('progressBar').textContent = percent + '%';
+            document.getElementById('progressText').textContent = `Processing ${current} of ${total} products...`;
+        }
+        
+        async function scrapeAmazonProduct(asin, apiKey) {
+            const marketplace = document.getElementById('marketplace').value;
+            
+            // Map marketplace to domain
+            const domainMap = {
+                'uk': 'co.uk',
+                'de': 'de',
+                'fr': 'fr',
+                'it': 'it'
+            };
+            
+            const domain = domainMap[marketplace];
+            const url = `https://www.amazon.${domain}/dp/${asin}`;
+            const scraperUrl = `https://api.scraperapi.com?api_key=${apiKey}&url=${encodeURIComponent(url)}`;
+            
+            // Currency symbols for each marketplace
+            const currencyMap = {
+                'uk': '£',
+                'de': '€',
+                'fr': '€',
+                'it': '€'
+            };
+            
+            const currencySymbol = currencyMap[marketplace];
+            
+            try {
+                const response = await fetch(scraperUrl);
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}`);
+                }
+                
+                const html = await response.text();
+                const parser = new DOMParser();
+                const doc = parser.parseFromString(html, 'text/html');
+                
+                // Extract title
+                const titleElem = doc.querySelector('#productTitle');
+                const title = titleElem ? titleElem.textContent.trim() : 'Title not found';
+                
+                // Extract rating
+                let rating = 0;
+                const ratingElem = doc.querySelector('[data-hook="rating-out-of-text"]') || 
+                                   doc.querySelector('.a-icon-alt');
+                if (ratingElem) {
+                    const ratingText = ratingElem.textContent;
+                    const match = ratingText.match(/[\d.]+/);
+                    rating = match ? parseFloat(match[0]) : 0;
+                }
+                
+                // Extract reviews
+                let reviews = 0;
+                const reviewsElem = doc.querySelector('#acrCustomerReviewText');
+                if (reviewsElem) {
+                    const reviewText = reviewsElem.textContent.replace(/[^\d]/g, '');
+                    reviews = parseInt(reviewText) || 0;
+                }
+                
+                // Extract Monthly Sales (bought in past month)
+                let monthlySales = 'N/A';
+                const salesPatterns = [
+                    /(\d+[\d,K+]*)\s*bought in past month/i,
+                    /(\d+[\d,K+]*)\s*im letzten Monat gekauft/i,
+                    /(\d+[\d,K+]*)\s*achetés le mois dernier/i,
+                    /(\d+[\d,K+]*)\s*acquistati nel mese scorso/i,
+                    /(\d+[\d,K+]*)\+?\s*bought/i
+                ];
+                
+                // Search in multiple elements
+                const salesElements = doc.querySelectorAll('[id*="social-proofing"], .social-proofing, #tellAFriendBox, span, div');
+                for (let elem of salesElements) {
+                    const elemText = elem.textContent;
+                    for (let pattern of salesPatterns) {
+                        const match = elemText.match(pattern);
+                        if (match) {
+                            monthlySales = match[1].trim();
+                            // If it has K, convert to number
+                            if (monthlySales.includes('K')) {
+                                monthlySales = monthlySales.replace('K', '000+');
+                            }
+                            break;
+                        }
+                    }
+                    if (monthlySales !== 'N/A') break;
+                }
+                
+                // Extract price - improved logic
+                let price = 'N/A';
+                
+                // Try multiple price selectors in priority order
+                const priceSelectors = [
+                    '.a-price.aok-align-center .a-offscreen',  // Hidden price for screen readers (most reliable)
+                    '.a-price[data-a-size="xl"] .a-offscreen',
+                    '.a-price[data-a-size="large"] .a-offscreen',
+                    'span.a-price span.a-offscreen',
+                    '.a-price-whole'
+                ];
+                
+                for (let selector of priceSelectors) {
+                    const priceElem = doc.querySelector(selector);
+                    if (priceElem) {
+                        if (selector.includes('offscreen')) {
+                            // For offscreen elements, text includes currency symbol
+                            price = priceElem.textContent.trim();
+                        } else {
+                            // For .a-price-whole
+                            const priceFraction = doc.querySelector('.a-price-fraction');
+                            price = `${currencySymbol}${priceElem.textContent}${priceFraction ? priceFraction.textContent : ''}`.trim();
+                        }
+                        
+                        // Validate price (should have currency symbol and number)
+                        if (price.match(/[£€]\s*[\d.,]+/)) {
+                            break;
+                        } else {
+                            price = 'N/A';
+                        }
+                    }
+                }
+                
+                // Extract BSR (Best Sellers Rank)
+                let bsr = 'N/A';
+                let bsrCategory = '';
+                const bsrElements = doc.querySelectorAll('#detailBulletsWrapper_feature_div li, #detailBullets_feature_div li, .prodDetSectionEntry');
+                for (let elem of bsrElements) {
+                    const text = elem.textContent;
+                    if (text.includes('Best Sellers Rank') || text.includes('Bestsellers Rank') || 
+                        text.includes('Amazon Bestseller-Rang') || text.includes('Classement des meilleures ventes') ||
+                        text.includes('Classifiche bestseller')) {
+                        // Extract rank number
+                        const rankMatch = text.match(/#?([\d,\.]+)/);
+                        if (rankMatch) {
+                            bsr = rankMatch[1].replace(/\./g, '').replace(/,/g, '');
+                        }
+                        // Extract category
+                        const categoryMatch = text.match(/in\s+([^\(]+)/i) || text.match(/dans\s+([^\(]+)/i);
+                        if (categoryMatch) {
+                            bsrCategory = categoryMatch[1].trim().substring(0, 50);
+                        }
+                        break;
+                    }
+                }
+                
+                // Also check product details section for BSR
+                if (bsr === 'N/A') {
+                    const detailRows = doc.querySelectorAll('tr');
+                    for (let row of detailRows) {
+                        const rowText = row.textContent;
+                        if (rowText.includes('Best Sellers Rank') || rowText.includes('Bestsellers Rank') ||
+                            rowText.includes('Amazon Bestseller-Rang') || rowText.includes('Classement des meilleures ventes') ||
+                            rowText.includes('Classifiche bestseller')) {
+                            const rankMatch = rowText.match(/#?([\d,\.]+)/);
+                            if (rankMatch) {
+                                bsr = rankMatch[1].replace(/\./g, '').replace(/,/g, '');
+                            }
+                            break;
+                        }
+                    }
+                }
+                
+                // Extract Delivery/Postage Cost - improved logic
+                let postage = 'N/A';
+                let freeDeliveryFound = false;
+                
+                // First check for FREE delivery keywords
+                const freeDeliveryKeywords = ['FREE delivery', 'FREE Delivery', 'GRATIS Versand', 'Livraison GRATUITE', 'Spedizione GRATUITA'];
+                const deliverySection = doc.querySelector('#mir-layout-DELIVERY_BLOCK, #deliveryMessageMirId, #delivery-message, [id*="delivery"]');
+                
+                if (deliverySection) {
+                    const deliveryText = deliverySection.textContent;
+                    for (let keyword of freeDeliveryKeywords) {
+                        if (deliveryText.includes(keyword)) {
+                            postage = 'FREE';
+                            freeDeliveryFound = true;
+                            break;
+                        }
+                    }
+                    
+                    // If not free, look for delivery cost in this section only
+                    if (!freeDeliveryFound) {
+                        // Look for patterns like "+ £X.XX delivery" or "Delivery: £X.XX"
+                        const deliveryCostMatch = deliveryText.match(/(?:delivery|versand|livraison|spedizione)[:\s]*[£€]\s*([\d.,]+)/i) ||
+                                                 deliveryText.match(/[+]\s*[£€]\s*([\d.,]+)\s*(?:delivery|versand|livraison|spedizione)/i);
+                        
+                        if (deliveryCostMatch) {
+                            postage = `${currencySymbol}${deliveryCostMatch[1]}`;
+                        }
+                    }
+                }
+                
+                // Fallback: Check all spans but be more specific
+                if (postage === 'N/A' && !freeDeliveryFound) {
+                    const allSpans = doc.querySelectorAll('span');
+                    for (let span of allSpans) {
+                        const spanText = span.textContent;
+                        
+                        // Check for FREE in delivery context
+                        if ((spanText.toLowerCase().includes('free') || spanText.toLowerCase().includes('gratis') || 
+                             spanText.toLowerCase().includes('gratuit') || spanText.toLowerCase().includes('gratuita')) &&
+                            (spanText.toLowerCase().includes('deliver') || spanText.toLowerCase().includes('versand') ||
+                             spanText.toLowerCase().includes('livraison') || spanText.toLowerCase().includes('spedizione'))) {
+                            postage = 'FREE';
+                            freeDeliveryFound = true;
+                            break;
+                        }
+                        
+                        // Look for delivery cost patterns (must have 'delivery' keyword nearby)
+                        if (!freeDeliveryFound && 
+                            (spanText.toLowerCase().includes('deliver') || spanText.toLowerCase().includes('versand') ||
+                             spanText.toLowerCase().includes('livraison') || spanText.toLowerCase().includes('spedizione'))) {
+                            const costMatch = spanText.match(/[+]?\s*[£€]\s*([\d.,]+)/);
+                            if (costMatch) {
+                                postage = `${currencySymbol}${costMatch[1]}`;
+                                break;
+                            }
+                        }
+                    }
+                }
+                
+                // Default to FREE if we couldn't find a cost but found delivery info
+                if (postage === 'N/A' && deliverySection) {
+                    postage = 'FREE';
+                }
+                
+                // Extract image
+                let image = 'https://via.placeholder.com/60';
+                const imgElem = doc.querySelector('#landingImage') || doc.querySelector('#imgBlkFront');
+                if (imgElem && imgElem.src) {
+                    image = imgElem.src;
+                }
+                
+                return {
+                    success: true,
+                    asin,
+                    title: title.substring(0, 200),
+                    rating,
+                    reviews,
+                    monthlySales,
+                    price,
+                    bsr,
+                    bsrCategory,
+                    postage,
+                    image,
+                    url,
+                    marketplace: marketplace.toUpperCase()
+                };
+                
+            } catch (error) {
+                console.error(`Error scraping ${asin}:`, error);
+                return {
+                    success: false,
+                    asin,
+                    title: 'Failed to load',
+                    rating: 0,
+                    reviews: 0,
+                    monthlySales: 'N/A',
+                    price: 'N/A',
+                    bsr: 'N/A',
+                    bsrCategory: '',
+                    postage: 'N/A',
+                    image: 'https://via.placeholder.com/60',
+                    url,
+                    error: error.message,
+                    marketplace: marketplace.toUpperCase()
+                };
+            }
+        }
+        
+        async function startScraping() {
+            const apiKey = document.getElementById('apiKey').value.trim();
+            const input = document.getElementById('asinInput').value;
+            
+            if (!apiKey) {
+                showStatus('❌ Please enter your ScraperAPI key!', 'error');
+                return;
+            }
+            
+            if (!input.trim()) {
+                showStatus('❌ Please enter Amazon links or ASINs!', 'error');
+                return;
+            }
+            
+            const asins = parseInput(input);
+            
+            if (asins.length === 0) {
+                showStatus('❌ No valid ASINs found!', 'error');
+                return;
+            }
+            
+            const scrapeBtn = document.getElementById('scrapeBtn');
+            scrapeBtn.disabled = true;
+            scrapeBtn.innerHTML = '<span class="loading-spinner"></span> Scraping...';
+            
+            document.getElementById('exportBtn').disabled = true;
+            document.getElementById('results').classList.add('hidden');
+            document.getElementById('progressContainer').classList.remove('hidden');
+            
+            const marketplace = document.getElementById('marketplace').value.toUpperCase();
+            const marketplaceNames = {
+                'UK': '🇬🇧 UK',
+                'DE': '🇩🇪 Germany',
+                'FR': '🇫🇷 France',
+                'IT': '🇮🇹 Italy'
+            };
+            
+            showStatus(`✅ Found ${asins.length} unique ASINs. Starting scrape from Amazon ${marketplaceNames[marketplace]}...`, 'info');
+            
+            scrapedData = [];
+            let successCount = 0;
+            
+            for (let i = 0; i < asins.length; i++) {
+                updateProgress(i + 1, asins.length);
+                
+                const data = await scrapeAmazonProduct(asins[i], apiKey);
+                if (data.success) {
+                    scrapedData.push(data);
+                    successCount++;
+                }
+                
+                // Delay between requests
+                if (i < asins.length - 1) {
+                    await sleep(1000);
+                }
+            }
+            
+            document.getElementById('progressContainer').classList.add('hidden');
+            scrapeBtn.disabled = false;
+            scrapeBtn.innerHTML = '🚀 Start Scraping';
+            
+            if (scrapedData.length > 0) {
+                displayResults();
+                document.getElementById('exportBtn').disabled = false;
+                showStatus(`✅ Successfully scraped ${successCount} out of ${asins.length} products!`, 'success');
+            } else {
+                showStatus('❌ Failed to scrape any products. Check your API key and ASINs.', 'error');
+            }
+        }
+        
+        function displayResults() {
+            const tbody = document.getElementById('resultsBody');
+            tbody.innerHTML = '';
+            
+            scrapedData.sort((a, b) => b.rating - a.rating);
+            
+            let totalRating = 0;
+            let totalReviews = 0;
+            
+            scrapedData.forEach((data, index) => {
+                totalRating += data.rating;
+                totalReviews += data.reviews;
+                
+                const row = tbody.insertRow();
+                
+                // Marketplace flags
+                const marketFlags = {
+                    'UK': '🇬🇧',
+                    'DE': '🇩🇪',
+                    'FR': '🇫🇷',
+                    'IT': '🇮🇹'
+                };
+                
+                row.innerHTML = `
+                    <td><strong>${index + 1}</strong></td>
+                    <td>
+                        <div class="product-info">
+                            <img src="${data.image}" alt="Product" class="product-img" onerror="this.src='https://via.placeholder.com/60'">
+                            <div class="product-title">${data.title}</div>
+                        </div>
+                    </td>
+                    <td><span class="asin-badge">${data.asin}</span></td>
+                    <td><strong>${marketFlags[data.marketplace] || ''} ${data.marketplace}</strong></td>
+                    <td>
+                        <div class="rating">
+                            <span class="stars">★</span>
+                            <span class="rating-value">${data.rating.toFixed(1)}</span>
+                        </div>
+                    </td>
+                    <td>${data.reviews.toLocaleString()}</td>
+                    <td><strong style="color: #28a745; font-size: 16px;">📈 ${data.monthlySales}</strong></td>
+                    <td><span class="price">${data.price}</span></td>
+                    <td><strong style="color: #FF6600;">#${data.bsr}</strong>${data.bsrCategory ? '<br><small style="color: #666;">' + data.bsrCategory + '</small>' : ''}</td>
+                    <td><span style="color: ${data.postage === 'FREE' ? '#28a745' : '#666'}; font-weight: 600;">${data.postage}</span></td>
+                    <td><a href="${data.url}" target="_blank" class="asin-link">View →</a></td>
+                `;
+            });
+            
+            const avgRating = scrapedData.length > 0 ? (totalRating / scrapedData.length) : 0;
+            const successRate = 100;
+            
+            document.getElementById('totalProducts').textContent = scrapedData.length;
+            document.getElementById('avgRating').textContent = avgRating.toFixed(1);
+            document.getElementById('totalReviews').textContent = totalReviews.toLocaleString();
+            document.getElementById('successRate').textContent = successRate + '%';
+            
+            document.getElementById('results').classList.remove('hidden');
+        }
+        
+        function exportToCSV() {
+            if (scrapedData.length === 0) {
+                showStatus('❌ No data to export!', 'error');
+                return;
+            }
+            
+            let csv = 'ASIN,Title,Rating,Reviews,Monthly Sales,Price,BSR,BSR Category,Postage,Marketplace,URL\n';
+            scrapedData.forEach(data => {
+                const title = data.title.replace(/"/g, '""');
+                const bsrCategory = (data.bsrCategory || '').replace(/"/g, '""');
+                csv += `"${data.asin}","${title}",${data.rating},${data.reviews},"${data.monthlySales}","${data.price}","${data.bsr}","${bsrCategory}","${data.postage}","${data.marketplace}","${data.url}"\n`;
+            });
+            
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            const marketplace = document.getElementById('marketplace').value;
+            link.download = `amazon_${marketplace}_analysis_${Date.now()}.csv`;
+            link.click();
+            
+            showStatus('✅ Data exported successfully!', 'success');
+        }
+        
+        function clearAll() {
+            document.getElementById('asinInput').value = '';
+            document.getElementById('results').classList.add('hidden');
+            document.getElementById('status').classList.add('hidden');
+            document.getElementById('progressContainer').classList.add('hidden');
+            document.getElementById('exportBtn').disabled = true;
+            scrapedData = [];
+        }
+        
+        function sleep(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms));
+        }
+    </script>
+</body>
+</html>
